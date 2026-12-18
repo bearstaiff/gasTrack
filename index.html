@@ -63,7 +63,7 @@
         </article>
       </section>
     </main>
-    <div class="footer">GasTrack v.2.0  · AllieSoft</div>
+    <div class="footer">GasTrack v.3.0  · AllieSoft</div>
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop"><section class="modal"><h2 id="modalTitle">Modifica lettura</h2><p id="modalDescription">Aggiorna i dati della lettura.</p><div id="modalFields"></div><div class="modal-actions"><button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="modalConfirm">Conferma</button></div></section></div>
@@ -198,13 +198,62 @@
     const points=rows.filter(r=>r.consumption!==null);
     let labels=[], values=[];
     if(chartPeriod==="month") {
-      const grouped={}; points.forEach(r=>{const key=r.reading_date.slice(0,7);grouped[key]=(grouped[key]||0)+r.consumption;});
-      labels=Object.keys(grouped).sort().map(k=>{const [y,m]=k.split("-");return new Date(Number(y),Number(m)-1,1).toLocaleDateString("it-IT",{month:"short",year:"2-digit"});});
-      values=Object.keys(grouped).sort().map(k=>grouped[k]);
-    } else { labels=points.map(r=>new Date(r.reading_date+"T12:00:00").toLocaleDateString("it-IT",{day:"2-digit",month:"short"})); values=points.map(r=>r.consumption); }
+      const grouped={};
+      points.forEach(r=>{const key=r.reading_date.slice(0,7);grouped[key]=(grouped[key]||0)+r.consumption;});
+      const keys=Object.keys(grouped).sort();
+      labels=keys.map(k=>{const [y,m]=k.split("-");return new Date(Number(y),Number(m)-1,1).toLocaleDateString("it-IT",{month:"short",year:"2-digit"});});
+      values=keys.map(k=>grouped[k]);
+    } else {
+      labels=points.map(r=>new Date(r.reading_date+"T12:00:00").toLocaleDateString("it-IT",{day:"2-digit",month:"short"}));
+      values=points.map(r=>r.consumption);
+    }
+
+    // Variazione percentuale rispetto al punto precedente mostrato nel grafico.
+    const percentages=values.map((value,i)=>i===0||values[i-1]===0?null:((value-values[i-1])/values[i-1])*100);
+    const percentLabelsPlugin={
+      id:"gasTrackPercentLabels",
+      afterDatasetsDraw(chartInstance) {
+        const meta=chartInstance.getDatasetMeta(0),ctx=chartInstance.ctx;
+        ctx.save();
+        ctx.font="600 11px Inter, system-ui, sans-serif";
+        ctx.textAlign="center";
+        ctx.textBaseline="bottom";
+        percentages.forEach((pct,i)=>{
+          if(pct===null||!meta.data[i]) return;
+          const bar=meta.data[i],pos=bar.tooltipPosition();
+          const label=(pct>0?"+":"")+pct.toLocaleString("it-IT",{maximumFractionDigits:1})+"%";
+          ctx.fillStyle=pct>0?"#f0c77b":pct<0?"#a3e6b5":"#91a096";
+          ctx.fillText(label,pos.x,pos.y-5);
+        });
+        ctx.restore();
+      }
+    };
+
     const ctx=$("consumptionChart");
     if(chart) chart.destroy();
-    chart=new Chart(ctx,{type:"bar",data:{labels,datasets:[{label:"Consumo (m³)",data:values,backgroundColor:"rgba(126,211,151,.72)",borderColor:"#9be7ae",borderWidth:1,borderRadius:6,maxBarThickness:34}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:"#101713",titleColor:"#eef5ef",bodyColor:"#a3e6b5",borderColor:"#34483a",borderWidth:1,callbacks:{label:c=>" "+fmt(c.raw)+" m³"}}},scales:{x:{grid:{display:false},ticks:{color:"#91a096",maxRotation:0,autoSkip:true},border:{color:"#344139"}},y:{beginAtZero:true,grid:{color:"rgba(145,160,150,.12)"},ticks:{color:"#91a096"},border:{display:false}}}}});
+    chart=new Chart(ctx,{
+      type:"bar",
+      data:{labels,datasets:[{label:"Consumo (m³)",data:values,backgroundColor:"rgba(126,211,151,.72)",borderColor:"#9be7ae",borderWidth:1,borderRadius:6,maxBarThickness:34}]},
+      plugins:[percentLabelsPlugin],
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        layout:{padding:{top:18}},
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            backgroundColor:"#101713",titleColor:"#eef5ef",bodyColor:"#a3e6b5",borderColor:"#34483a",borderWidth:1,
+            callbacks:{
+              label:c=>" Consumo: "+fmt(c.raw)+" m³",
+              afterLabel:c=>percentages[c.dataIndex]===null?" Variazione: non disponibile":" Variazione: "+(percentages[c.dataIndex]>0?"+":"")+percentages[c.dataIndex].toLocaleString("it-IT",{maximumFractionDigits:1})+"% rispetto al periodo precedente"
+            }
+          }
+        },
+        scales:{
+          x:{grid:{display:false},ticks:{color:"#91a096",maxRotation:0,autoSkip:true},border:{color:"#344139"}},
+          y:{beginAtZero:true,grid:{color:"rgba(145,160,150,.12)"},ticks:{color:"#91a096"},border:{display:false}}
+        }
+      }
+    });
   }
   document.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>{chartPeriod=b.dataset.period;document.querySelectorAll("[data-period]").forEach(x=>x.classList.toggle("active",x===b));drawChart(consumptionRows());});
 
