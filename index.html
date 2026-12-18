@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101714">
-  <title>GasTrack — Letture contatore</title>
+  <title>GasTrack — Letture contatore del gas</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
@@ -24,16 +24,16 @@
     <div id="notice" class="notice"></div>
     <main id="authView" class="auth-screen">
       <section class="card auth-card">
-        <div class="eyebrow">Benvenuto su GasTrack</div><h2 id="authTitle">Accedi al tuo account</h2><p>Monitora le letture del contatore. Gli account autorizzati condividono lo stesso archivio.</p>
+        <div class="eyebrow">Benvenuto su GasTrack</div><h2 id="authTitle">Accedi al tuo account</h2><p>Monitora le letture del contatore del gas</p>
         <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="nome@email.it" autocomplete="email"></div>
         <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" placeholder="Almeno 6 caratteri" autocomplete="current-password"></div>
         <button class="btn primary" id="authSubmit" style="width:100%;margin-top:8px">Accedi</button>
         <div class="auth-switch"><span id="authHint">Non hai un account?</span><button class="link" id="authToggle">Crea account</button></div>
-        <p style="font-size:11px;margin:18px 0 0">L’accesso alle letture è riservato agli account autorizzati.</p>
+        <p style="font-size:11px;margin:18px 0 0">L’accesso alle letture è riservato agli account autorizzati da Davide</p>
       </section>
     </main>
     <main id="appView" class="hidden">
-      <div class="hero"><div><div class="eyebrow">Panoramica</div><h2>Il tuo consumo, sotto controllo.</h2><p id="todayLabel">Ecco il riepilogo delle letture del contatore.</p></div><button class="btn primary" id="addReadingTop">＋ Nuova lettura</button></div>
+      <div class="hero"><div><div class="eyebrow">Panoramica</div><h2>Il nostro consumo del gas della cascina</h2><p id="todayLabel">Ecco il riepilogo delle letture del contatore.</p></div><button class="btn primary" id="addReadingTop">＋ Nuova lettura</button></div>
       <section class="grid">
         <article class="card metric"><div class="label">Ultima lettura</div><div class="value" id="lastReading">—</div><div class="sub" id="lastDate">Nessuna lettura</div></article>
         <article class="card metric"><div class="label">Ultimo consumo rilevato</div><div class="value accent" id="lastConsumption">—</div><div class="sub">m³ rispetto alla lettura precedente</div></article>
@@ -58,14 +58,12 @@
           <div class="table-scroll"><table><thead><tr><th>Data</th><th>Lettura</th><th>Consumo</th><th></th></tr></thead><tbody id="readingsBody"><tr><td colspan="4" class="empty">Nessuna lettura inserita.</td></tr></tbody></table></div>
         </article>
         <article class="card family-card">
-          <div class="section-head"><div><h3>Casa condivisa</h3><p>Un unico archivio per tutti gli account autorizzati</p></div></div>
+          <div class="section-head"><div><h3>Cascina San Giorgio</h3><p>Un unico archivio per tutti gli account autorizzati</p></div></div>
           <div class="family-name">Casa</div>
-          <p class="muted" style="font-size:12px">Le letture inserite qui sono visibili a tutti gli utenti autorizzati. Per aggiungere una persona, autorizza il suo account in Supabase.</p>
-          <button class="btn ghost" id="refreshBtn" style="margin-top:8px">Aggiorna dati</button>
         </article>
       </section>
     </main>
-    <div class="footer">GasTrack · I tuoi dati sono archiviati nel tuo progetto Supabase.</div>
+    <div class="footer">GasTrack v.2.0  · AllieSoft</div>
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop"><section class="modal"><h2 id="modalTitle">Modifica lettura</h2><p id="modalDescription">Aggiorna i dati della lettura.</p><div id="modalFields"></div><div class="modal-actions"><button class="btn" id="modalCancel">Annulla</button><button class="btn primary" id="modalConfirm">Conferma</button></div></section></div>
